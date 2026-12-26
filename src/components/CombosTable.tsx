@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { useI18n } from '../i18n'
 import { cmcBucket, type Strategy } from '../lib/smith'
 import { SetIcon } from './Symbols'
@@ -10,14 +9,19 @@ function Flag({ on, title }: { on: boolean; title: string }) {
   return <span className={on ? 'flag is-on' : 'flag'} title={on ? title : undefined} aria-label={on ? title : t.filters.off} />
 }
 
-export function CombosTable({ strategy }: { strategy: Strategy }) {
+interface Props {
+  strategy: Strategy
+  expanded: boolean
+  onToggle: () => void
+}
+
+export function CombosTable({ strategy, expanded, onToggle }: Props) {
   const { t, number, delta, colorNames } = useI18n()
-  const [expanded, setExpanded] = useState(false)
   const { combos, best, card } = strategy
   const rows = expanded ? combos : combos.slice(0, COLLAPSED_ROWS)
 
   return (
-    <section className="section section-quiet" aria-labelledby="combos-title">
+    <section id="combinations" tabIndex={-1} className="section" aria-labelledby="combos-title">
       <div className="section-head">
         <h2 className="section-title" id="combos-title">
           {t.combos.title}
@@ -88,7 +92,7 @@ export function CombosTable({ strategy }: { strategy: Strategy }) {
       </div>
 
       {combos.length > COLLAPSED_ROWS && (
-        <button className="link-button" onClick={() => setExpanded((v) => !v)}>
+        <button className="link-button" aria-expanded={expanded} onClick={onToggle}>
           {expanded ? t.combos.showLess : t.combos.showAll(number(combos.length))}
         </button>
       )}

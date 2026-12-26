@@ -5,6 +5,7 @@ export const ptBR: Messages = {
   languageName: 'Português',
 
   common: {
+    close: 'Fechar',
     best: 'melhor',
     cards: (n) => (n === 1 ? 'carta' : 'cartas'),
     currency: { gold: 'ouro', shards: 'shards' },
@@ -36,7 +37,7 @@ export const ptBR: Messages = {
     Other: 'Outro',
   },
 
-  filters: { edition: 'Edição', color: 'Cor', rarity: 'Raridade', cmc: 'CMC', none: 'sem filtros', off: 'desligado' },
+  filters: { edition: 'Edição', color: 'Cor', rarity: 'Raridade', cmc: 'CMC', none: 'sem filtros', off: 'Desligado' },
 
   header: {
     homeLabel: 'ForgeSmith, início',
@@ -45,28 +46,31 @@ export const ptBR: Messages = {
     shards: 'Shards',
     modifier: 'Modificador',
     modifierHint: 'Multiplicador de preço de itens equipados e bênçãos (mínimo 0,25)',
-    searchPlaceholder: 'Buscar carta, ex: Glorybringer',
+    searchPlaceholder: 'Buscar outra carta',
   },
 
   status: {
+    noResults: 'Nenhuma carta encontrada.',
     loading: 'Carregando cartas…',
     loadError: (message) => `Não foi possível carregar os dados: ${message}`,
   },
 
   card: {
-    editionsInSmith: (count, n) => `${count} ${n === 1 ? 'edição' : 'edições'} no Smith`,
+    editionsInSmith: (count, n) => `${count} ${n === 1 ? 'edição' : 'edições'}`,
   },
 
   best: {
-    title: 'Melhor estratégia',
-    onAverage: (unit) => `${unit} em média`,
+    title: 'Custo médio',
+    enable: 'Ative',
+    leaveOff: 'Deixe os demais filtros desligados.',
+    noFilters: 'Deixe todos os filtros desligados.',
     pool: 'Pool',
-    price: 'Preço',
-    decline: 'Recusa (10%)',
-    worstCase: 'Pior caso · 90%',
+    price: 'Puxada',
+    decline: 'Recusa',
+    worstCase: '90% de chance',
     onlyCard: (price, unit) => `A carta é a única do pool: sai na primeira puxada por ${price} ${unit}.`,
     note: (p) =>
-      `Em média ${p.pulls} puxadas: ${p.declines} ${p.declineCount === 1 ? 'recusa' : 'recusas'} de ${p.decline} e o aceite de ${p.price}. Tenha ao menos ${p.price} ${p.unit} para puxar.`,
+      `Em média, são ${p.pulls} puxadas, com ${p.declines} ${p.declineCount === 1 ? 'recusa' : 'recusas'} de ${p.decline} e o aceite de ${p.price}. Reserve ${p.price} de ${p.unit} para a puxada.`,
   },
 
   breakdown: {
@@ -86,9 +90,9 @@ export const ptBR: Messages = {
   },
 
   editions: {
-    title: 'Edições',
-    subtitle:
-      'Melhor combinação dentro de cada edição em que a carta aparece. Edições menores, como decks de Commander e Duel Decks, costumam ganhar.',
+    title: 'Custo por edição',
+    viewCombos: (n) => `Ver ${n} combinações`,
+    onlyEdition: 'Apenas edição',
     noEdition: 'Sem filtro de edição',
     allCards: 'Pool com todas as cartas do jogo',
     meta: (code, type, year, count) => `${code} · ${type} · ${year} · ${count} cartas`,
@@ -112,10 +116,17 @@ export const ptBR: Messages = {
   },
 
   home: {
-    eyebrow: 'Spell Smith · Forge Adventure',
-    title: 'Qual carta você quer forjar?',
-    lead: 'O ForgeSmith compara todas as combinações de edição, cor, raridade e CMC e diz qual custa menos, em média, até a carta sair. Escolha uma abaixo ou use a busca.',
-    examples: 'Cartas de exemplo',
+    eyebrow: 'Forge Adventure',
+    title: 'Qual carta você',
+    titleSecond: 'quer',
+    titleAccent: 'forjar?',
+    lead: 'Encontre os filtros de menor custo no Spell Smith.',
+    search: 'Buscar pelo nome da carta',
+    artBy: (name) => `Arte de ${name}`,
+    examples: 'Cartas em destaque',
+    random: 'Carta aleatória',
+    guide: 'Como funciona',
+    intro: 'O Spell Smith sorteia uma carta a cada puxada. O ForgeSmith compara as combinações de edição, cor, raridade e CMC para descobrir quais filtros custam menos, em média, até sair a carta desejada.',
     viewStrategy: (name) => `Ver a melhor estratégia para ${name}`,
     rules: [
       { title: 'Aceitar custa 100%.', text: 'O preço cheio da puxada, com os filtros que estiverem ligados.' },
@@ -127,7 +138,7 @@ export const ptBR: Messages = {
   footer: {
     formulaLabel: 'Custo esperado',
     formula:
-      ' = preço + recusa × (pool − 1). A carta sai sorteada de forma uniforme dentro do pool, então em média são necessárias tantas puxadas quanto cartas no pool. Pior caso é o custo no percentil 90.',
+      ' = preço + recusa × (pool − 1). A carta sai sorteada de forma uniforme dentro do pool, então em média são necessárias tantas puxadas quanto cartas no pool. O valor de 90% indica quanto reservar para ter pelo menos 90% de chance de obter a carta.',
     data: (p) =>
       `${p.cards} cartas e ${p.editions} edições do Forge (commit ${p.commit}), atualizado em ${p.date}. Imagens e símbolos via Scryfall.`,
     language: 'Idioma',

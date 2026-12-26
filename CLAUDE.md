@@ -34,7 +34,11 @@ There are three pieces, and they share one data contract, `smith.json`:
    - **Smith edition list (`SpellSmithScene.loadEditions`):** excludes Reprint/Promo/Collector_Edition types and sets dated today or later. A set is listed only if it is the unique print of at least one pool card.
    - **Rarity inside an edition:** the card's first entry in that set (`CardEdition.getCardInSet(...).get(0)`).
    - **Mana parsing uses Forge's script syntax, not Scryfall's.** Hybrid is `GW`, mono-hybrid is `2R` (CMC 2), phyrexian is `BP`. Split cards (`AlternateMode:Split`) combine both halves' color and CMC; every other layout uses the front face.
-   - **Output is compact:** `cards` are `[name, colorMask, cmc, rarity]`, with mask bits W=1 U=2 B=4 R=8 G=16 (0 = colorless). Each edition stores `cards` (card indexes) plus a parallel `rarities` string. Writes are atomic (`write()`), because nginx may be serving the file at that moment.
+   - **Output is compact:** `cards` are `[name, colorMask, cmc, rarity, typeIndex, cost]`, with mask bits W=1 U=2 B=4 R=8 G=16 (0 = colorless). Each edition stores `cards` (card indexes) plus a parallel `rarities` string. Writes are atomic (`write()`), because nginx may be serving the file at that moment.
+   - **Type and cost (search suggestions only):**
+     - `typeIndex` points into the top-level `types` table, which holds supertypes + card types only (no subtypes), in English.
+     - `cost` is space-separated `svgs.scryfall.io` symbol names (`2/B` → `2B`, `PRG` → `RGP`), `""` for no cost, `//` between split halves.
+     - The client still accepts the old 4-field rows (an outdated `live/smith.json`) and falls back to color pips.
 
 2. **`src/lib/smith.ts`** is a port of Forge's `forge-gui-mobile/.../scene/SpellSmithScene.java` (`filterResults`, `pullCard`, `declineSmithing`). Keep it in sync with that file.
    - **Price:** `int(125 × goldModifier × multipliers)`, computed with `Math.fround` to reproduce Java float math. The multipliers are edition ×4; colors ×min(n×2.5, 6), where colorless counts as one button; rarity C 1.5 / U 2.5 / R 4 / M 5.5; CMC ×2.5. Shards cost `int(price × 0.2)`.
@@ -45,8 +49,8 @@ There are three pieces, and they share one data contract, `smith.json`:
    - **Sanity check after touching the math** (gold, modifier 1): Glorybringer → AKH + color, pool 40, price 1250, expected 6125, worst case 12500.
 
 3. **UI (`src/App.tsx` + `src/components/`)**
-   - **State and routing:** state lives in `App`. Routing is just the URL hash (`#<exact card name>`). With no card selected, `Home` renders: a Scryfall-style hero whose fanned featured cards are stacked left-to-right so every card name stays visible.
-   - **External assets:** card images (`api.scryfall.com/cards/named`) and set/mana symbols (`svgs.scryfall.io`) load from Scryfall at runtime. Edition icons use each edition's `ScryfallCode`.
+   - **State and routing:** state lives in `App`. Routing is just the URL hash (`#<exact card name>`). With no card selected, `Home` shows a search field over the cover illustration, four featured cards and a random pick. The search moves to the top bar on card pages.
+   - **External assets:** the five home illustrations are bundled in `src/assets`. Keep the art, artist and printing URL in `src/lib/art.ts` in sync. Other cards reuse a single Scryfall scan for the image and backdrop. Set and mana symbols load from `svgs.scryfall.io`.
    - **i18n (`src/i18n/`, no library):** `en.ts` is the source of truth and defines the `Messages` type. Other dictionaries (`pt-BR.ts`) are typed against it, so a missing key fails `tsc`. Messages that involve numbers are functions (plurals live there) and take numbers already formatted by `useI18n().number`.
    - **Locale-aware helpers** (`delta`, `dateTime`, `colorNames`, `editionType`) come from `useI18n()`. `src/lib/format.ts` only holds locale-independent helpers.
    - **Locale resolution:** footer choice saved in `localStorage['forgesmith.locale']` → `navigator.languages` (exact tag, then base language, so `pt-PT` → `pt-BR`) → `en`. A new language is a new dictionary plus an entry in `LOCALES` (`src/i18n/index.tsx`).

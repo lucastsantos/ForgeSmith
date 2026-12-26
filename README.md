@@ -6,11 +6,13 @@ The Spell Smith lets you filter by edition, color, rarity and mana value, then d
 
 ![ForgeSmith home](docs/screenshots/home.png)
 
+Search by card name, open a featured card or try a random pick. Press `/` to focus the search box. Use the arrow keys and Enter to choose a result.
+
 ## What you get for each card
 
-- **Best strategy:** which filters to turn on, the pool size, the price per pull, the decline fee, and the expected and worst-case (90th percentile) cost.
+- **Best strategy:** which filters to turn on, the pool size, the price per pull, the decline fee, and the average cost and budget for a 90% chance of success.
 - **Filter by filter:** what happens to the cost if you flip just one filter.
-- **Editions:** the best combination inside every edition the card appears in. Small sets such as Commander decks and Duel Decks usually win.
+- **Editions:** the lowest average cost for each edition. Expand a row to see its filters and set details.
 - **All combinations:** every option, from cheapest to most expensive.
 
 ![Strategy for Jace, the Mind Sculptor](docs/screenshots/card.png)
@@ -87,5 +89,7 @@ To add a language, copy `src/i18n/pt-BR.ts`, translate it, and register it in `L
 
 - Card pool, editions and Spell Smith rules: [Forge](https://github.com/Card-Forge/forge).
 - Card images and mana/set symbols: [Scryfall](https://scryfall.com).
+- Cover art: [Terror of the Peaks](https://scryfall.com/card/m21/164/terror-of-the-peaks) by Andrey Kuzinskiy.
+- Featured art: [Jace, the Mind Sculptor](https://scryfall.com/card/2xm/56/jace-the-mind-sculptor) by Jason Chan, [Baneslayer Angel](https://scryfall.com/card/m11/7/baneslayer-angel) by Greg Staples, [Sheoldred, the Apocalypse](https://scryfall.com/card/dmu/107/sheoldred-the-apocalypse) by Chris Rahn and [Garruk Wildspeaker](https://scryfall.com/card/m11/175/garruk-wildspeaker) by Aleksi Briclot.
 
 ForgeSmith is unofficial fan content. It is not approved or endorsed by Wizards of the Coast. Magic: The Gathering and its card images are property of Wizards of the Coast LLC.

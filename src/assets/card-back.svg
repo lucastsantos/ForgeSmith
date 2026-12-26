@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 244 340" fill="none" stroke="#e5bc76">
+  <defs>
+    <pattern id="weave" width="16" height="24" x="2" y="2" patternUnits="userSpaceOnUse">
+      <path d="M0 12 8 0l8 12-8 12Z" stroke-width=".6" opacity=".11"/>
+    </pattern>
+    <g id="ornament">
+      <path d="M19 42V19h23m160 0h23v23M122 44v64" opacity=".55"/>
+      <path d="m122 32 4 8-4 8-4-8Z" fill="#e5bc76" stroke="none"/>
+      <path d="m122 92 7 20-7 20-7-20Z" fill="#201e1b" stroke-width=".8"/>
+      <path d="m122 105 2 7-2 7-2-7Z" fill="#e5bc76" stroke="none"/>
+    </g>
+  </defs>
+  <rect x="10" y="10" width="224" height="320" rx="7" fill="url(#weave)" stroke-opacity=".28"/>
+  <path d="M34 15h176l19 19v272l-19 19H34l-19-19V34Z" stroke-width=".7" opacity=".62"/>
+  <circle cx="122" cy="170" r="58" stroke-opacity=".5" stroke-width=".7"/>
+  <circle cx="122" cy="170" r="52" fill="#161619" fill-opacity=".8" stroke-opacity=".35"/>
+  <use href="#ornament"/>
+  <use href="#ornament" transform="rotate(180 122 170)"/>
+  <path d="m54 170 10-3 10 3-10 3zm116 0 10-3 10 3-10 3z" fill="#e5bc76" stroke="none"/>
+</svg>

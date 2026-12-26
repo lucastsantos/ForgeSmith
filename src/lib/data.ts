@@ -6,6 +6,10 @@ export interface Card {
   mask: number
   cmc: number
   rarity: Rarity
+  /** Supertypes and card types only, e.g. "Legendary Creature". */
+  type: string
+  /** svgs.scryfall.io symbol names, with "//" between split halves; null when the data file predates costs. */
+  cost: string[] | null
 }
 
 export interface Edition {
@@ -25,9 +29,11 @@ export interface SmithData {
   editionsByCard: number[][]
 }
 
+// typeIndex/cost (and types) are missing from files generated before they were added.
 interface RawData {
   meta: SmithData['meta']
-  cards: [string, number, number, Rarity][]
+  types?: string[]
+  cards: [name: string, mask: number, cmc: number, rarity: Rarity, typeIndex?: number, cost?: string][]
   editions: Edition[]
 }
 
@@ -37,7 +43,15 @@ export async function loadSmithData(): Promise<SmithData> {
   if (!response.ok) throw new Error(`Falha ao carregar dados (${response.status})`)
   const raw: RawData = await response.json()
 
-  const cards = raw.cards.map(([name, mask, cmc, rarity], index) => ({ index, name, mask, cmc, rarity }))
+  const cards: Card[] = raw.cards.map(([name, mask, cmc, rarity, typeIndex, cost], index) => ({
+    index,
+    name,
+    mask,
+    cmc,
+    rarity,
+    type: (typeIndex !== undefined && raw.types?.[typeIndex]) || '',
+    cost: cost === undefined ? null : cost.split(' ').filter(Boolean),
+  }))
   const editionsByCard: number[][] = cards.map(() => [])
   raw.editions.forEach((edition, editionIndex) => {
     for (const cardIndex of edition.cards) editionsByCard[cardIndex].push(editionIndex)

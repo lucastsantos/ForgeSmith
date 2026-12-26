@@ -22,6 +22,9 @@ LINE = re.compile(r'^(?:(\S+)\s+)?([CURMLST])\s+(.+?)(?:\s+@.*)?$')
 NON_SMITH_TYPES = {'Reprint', 'Promo', 'Collector_Edition'}
 COLOR_BITS = {'W': 1, 'U': 2, 'B': 4, 'R': 8, 'G': 16}
 COLOR_NAMES = {'white': 'W', 'blue': 'U', 'black': 'B', 'red': 'R', 'green': 'G'}
+SUPERTYPES = {'Basic', 'Legendary', 'Ongoing', 'Snow', 'World'}
+CARD_TYPES = {'Artifact', 'Battle', 'Conspiracy', 'Creature', 'Enchantment', 'Instant', 'Kindred', 'Tribal',
+              'Land', 'Phenomenon', 'Plane', 'Planeswalker', 'Scheme', 'Sorcery', 'Vanguard'}
 
 
 def parse_editions(res):
@@ -87,6 +90,29 @@ def color_mask(cost, override):
     return mask
 
 
+def main_types(types):
+    """Supertypes and card types of a Forge 'Types:' line, which come before subtypes: 'Legendary Planeswalker'."""
+    words = []
+    for word in (types or '').split():
+        if word not in SUPERTYPES and word not in CARD_TYPES:
+            break
+        words.append(word)
+    return ' '.join(words)
+
+
+def cost_symbols(cost):
+    """Forge mana cost as space-separated svgs.scryfall.io symbol names: '2/B' -> '2B', 'PRG' -> 'RGP'."""
+    if not cost or cost.lower() == 'no cost':
+        return ''
+    symbols = []
+    for symbol in cost.split():
+        symbol = symbol.replace('/', '')
+        if 'P' in symbol and len(symbol) > 1:
+            symbol = symbol.replace('P', '') + 'P'
+        symbols.append(symbol)
+    return ' '.join(symbols)
+
+
 def parse_cards(res):
     cards = {}
     for path in glob.glob(os.path.join(res, 'cardsfolder/*/*.txt')):
@@ -103,7 +129,7 @@ def parse_cards(res):
                 continue
             if ':' in line:
                 key, value = line.split(':', 1)
-                if key in ('Name', 'ManaCost', 'Colors') and key not in current:
+                if key in ('Name', 'ManaCost', 'Colors', 'Types') and key not in current:
                     current[key] = value.strip()
                 if key == 'AlternateMode':
                     mode = value.strip()
@@ -117,11 +143,16 @@ def parse_cards(res):
             name = main['Name'] + ' // ' + other.get('Name', '')
             cmc = cmc_of(main.get('ManaCost')) + cmc_of(other.get('ManaCost'))
             mask = color_mask(main.get('ManaCost'), main.get('Colors')) | color_mask(other.get('ManaCost'), other.get('Colors'))
+            front_type, back_type = main_types(main.get('Types')), main_types(other.get('Types'))
+            card_type = front_type if front_type == back_type else f'{front_type} // {back_type}'
+            cost = f"{cost_symbols(main.get('ManaCost'))} // {cost_symbols(other.get('ManaCost'))}"
         else:
             name = main['Name']
             cmc = cmc_of(main.get('ManaCost'))
             mask = color_mask(main.get('ManaCost'), main.get('Colors'))
-        cards[name] = (mask, cmc)
+            card_type = main_types(main.get('Types'))
+            cost = cost_symbols(main.get('ManaCost'))
+        cards[name] = (mask, cmc, card_type, cost)
     return cards
 
 
@@ -139,7 +170,7 @@ def build(forge_root):
             prints[name].append((edition['date'], code, rarity))
 
     pool = {}
-    for name, (mask, cmc) in cards.items():
+    for name, (mask, cmc, card_type, cost) in cards.items():
         printings = prints.get(name)
         if not printings or name in restricted_cards:
             continue
@@ -148,9 +179,11 @@ def build(forge_root):
         # Unique print = newest non-Special printing (LATEST_ART_ALL_EDITIONS).
         regular = [p for p in printings if p[2] != 'S'] or printings
         _, unique_edition, rarity = max(regular)
-        pool[name] = dict(mask=mask, cmc=cmc, rarity=rarity, unique_edition=unique_edition)
+        pool[name] = dict(mask=mask, cmc=cmc, rarity=rarity, unique_edition=unique_edition, type=card_type, cost=cost)
 
     names = sorted(pool)
+    types = sorted({card['type'] for card in pool.values()})
+    type_index = {t: i for i, t in enumerate(types)}
     index = {name: i for i, name in enumerate(names)}
     unique_editions = {card['unique_edition'] for card in pool.values()}
     today = date.today().isoformat()
@@ -173,7 +206,9 @@ def build(forge_root):
     generated_at = datetime.now(timezone.utc).isoformat(timespec='seconds')
     return dict(
         meta=dict(forgeCommit=commit, generatedAt=generated_at, cardCount=len(names), editionCount=len(out_editions)),
-        cards=[[name, pool[name]['mask'], pool[name]['cmc'], pool[name]['rarity']] for name in names],
+        types=types,
+        cards=[[name, pool[name]['mask'], pool[name]['cmc'], pool[name]['rarity'], type_index[pool[name]['type']],
+                pool[name]['cost']] for name in names],
         editions=out_editions,
     )
 
